@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/splitio/go-split-commons/v9/engine/evaluator/impressionlabels"
-	"github.com/splitio/go-split-commons/v9/storage"
+	"github.com/splitio/go-split-commons/v10/engine/evaluator/impressionlabels"
+	"github.com/splitio/go-split-commons/v10/storage"
 	"github.com/splitio/go-toolkit/v5/datastructures/set"
 	"github.com/splitio/go-toolkit/v5/logging"
 )

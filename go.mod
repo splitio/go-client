@@ -3,8 +3,8 @@ module github.com/splitio/go-client/v6
 go 1.18
 
 require (
-	github.com/splitio/go-split-commons/v9 v9.1.0
-	github.com/splitio/go-toolkit/v5 v5.4.1
+	github.com/splitio/go-split-commons/v10 v10.3.0
+	github.com/splitio/go-toolkit/v5 v5.6.0
 	github.com/stretchr/testify v1.11.1
 )
 

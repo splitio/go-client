@@ -20,24 +20,24 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
-	commonsCfg "github.com/splitio/go-split-commons/v9/conf"
-	"github.com/splitio/go-split-commons/v9/dtos"
-	"github.com/splitio/go-split-commons/v9/engine/evaluator"
-	"github.com/splitio/go-split-commons/v9/engine/evaluator/impressionlabels"
-	evaluatorMock "github.com/splitio/go-split-commons/v9/engine/evaluator/mocks"
-	"github.com/splitio/go-split-commons/v9/healthcheck/application"
-	"github.com/splitio/go-split-commons/v9/provisional"
-	"github.com/splitio/go-split-commons/v9/provisional/strategy"
-	authMocks "github.com/splitio/go-split-commons/v9/service/mocks"
-	"github.com/splitio/go-split-commons/v9/storage"
-	"github.com/splitio/go-split-commons/v9/storage/inmemory"
-	"github.com/splitio/go-split-commons/v9/storage/inmemory/mutexqueue"
-	"github.com/splitio/go-split-commons/v9/storage/mocks"
-	"github.com/splitio/go-split-commons/v9/storage/redis"
-	"github.com/splitio/go-split-commons/v9/synchronizer"
-	syncMock "github.com/splitio/go-split-commons/v9/synchronizer/mocks"
-	"github.com/splitio/go-split-commons/v9/telemetry"
-	"github.com/splitio/go-split-commons/v9/util"
+	commonsCfg "github.com/splitio/go-split-commons/v10/conf"
+	"github.com/splitio/go-split-commons/v10/dtos"
+	"github.com/splitio/go-split-commons/v10/engine/evaluator"
+	"github.com/splitio/go-split-commons/v10/engine/evaluator/impressionlabels"
+	evaluatorMock "github.com/splitio/go-split-commons/v10/engine/evaluator/mocks"
+	"github.com/splitio/go-split-commons/v10/healthcheck/application"
+	"github.com/splitio/go-split-commons/v10/provisional"
+	"github.com/splitio/go-split-commons/v10/provisional/strategy"
+	authMocks "github.com/splitio/go-split-commons/v10/service/mocks"
+	"github.com/splitio/go-split-commons/v10/storage"
+	"github.com/splitio/go-split-commons/v10/storage/inmemory"
+	"github.com/splitio/go-split-commons/v10/storage/inmemory/mutexqueue"
+	"github.com/splitio/go-split-commons/v10/storage/mocks"
+	"github.com/splitio/go-split-commons/v10/storage/redis"
+	"github.com/splitio/go-split-commons/v10/synchronizer"
+	syncMock "github.com/splitio/go-split-commons/v10/synchronizer/mocks"
+	"github.com/splitio/go-split-commons/v10/telemetry"
+	"github.com/splitio/go-split-commons/v10/util"
 
 	"github.com/splitio/go-toolkit/v5/datastructures/set"
 	"github.com/splitio/go-toolkit/v5/logging"
@@ -274,7 +274,7 @@ func TestClientGetTreatmentByFlagSet(t *testing.T) {
 		Treatment:         "TreatmentA",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 
 	factory.status.Store(sdkStatusReady)
 
@@ -298,7 +298,7 @@ func TestClientGetTreatmentByFlagSetWithEvaluationProperties(t *testing.T) {
 		Treatment:         "TreatmentA",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 
 	factory.status.Store(sdkStatusReady)
 
@@ -344,7 +344,7 @@ func TestClientGetTreatmentByFlagSets(t *testing.T) {
 		Treatment:         "TreatmentB",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 	factory.status.Store(sdkStatusReady)
 
 	res := client.TreatmentsByFlagSets("user1", []string{"set1", "set2"}, nil)
@@ -375,7 +375,7 @@ func TestClientGetTreatmentByFlagSetsWithEvaluationProperties(t *testing.T) {
 		Treatment:         "TreatmentB",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 	factory.status.Store(sdkStatusReady)
 
 	opts := dtos.EvaluationOptions{
@@ -395,7 +395,7 @@ func TestClientGetTreatmentByFlagSetsWithEvaluationProperties(t *testing.T) {
 	impressionsQueue := client.impressions.(storage.ImpressionStorage)
 	impressions, _ := impressionsQueue.PopN(5000)
 	for i := range impressions {
-		if impressions[i].FeatureName == "feature" {
+		if impressions[i].DefinitionName == "feature" {
 			assert.Equal(t, "aLabel", impressions[i].Label, "Impression should have label when labelsEnabled is true")
 			assert.Equal(t, "{\"age\":30,\"balance\":99.5,\"premium\":true,\"userId\":\"123\"}", impressions[i].Properties, "Should have properties")
 		}
@@ -417,7 +417,7 @@ func TestClientGetTreatmentWithConfigByFlagSet(t *testing.T) {
 		Treatment:         "TreatmentA",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 	factory.status.Store(sdkStatusReady)
 
 	res := client.TreatmentsWithConfigByFlagSet("user1", "set1", nil)
@@ -440,7 +440,7 @@ func TestClientGetTreatmentWithConfigByFlagSetAndEvaluationProperties(t *testing
 		Treatment:         "TreatmentA",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 	factory.status.Store(sdkStatusReady)
 	opts := dtos.EvaluationOptions{
 		Properties: map[string]interface{}{
@@ -457,7 +457,7 @@ func TestClientGetTreatmentWithConfigByFlagSetAndEvaluationProperties(t *testing
 	impressionsQueue := client.impressions.(storage.ImpressionStorage)
 	impressions, _ := impressionsQueue.PopN(5000)
 	for i := range impressions {
-		if impressions[i].FeatureName == "feature" {
+		if impressions[i].DefinitionName == "feature" {
 			assert.Equal(t, "aLabel", impressions[i].Label, "Impression should have label when labelsEnabled is true")
 			assert.Equal(t, "{\"age\":30,\"balance\":99.5,\"premium\":true,\"userId\":\"123\"}", impressions[i].Properties, "Should have properties")
 		}
@@ -485,7 +485,7 @@ func TestClientGetTreatmentWithConfigByFlagSets(t *testing.T) {
 		Treatment:         "TreatmentB",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 	factory.status.Store(sdkStatusReady)
 
 	res := client.TreatmentsWithConfigByFlagSets("user1", []string{"set1", "set2"}, nil)
@@ -515,7 +515,7 @@ func TestClientGetTreatmentWithConfigByFlagSetsAndEvaluationOptions(t *testing.T
 		Treatment:         "TreatmentB",
 	}
 	evaluatorMock.On("EvaluateFeatureByFlagSets", mock.Anything, mock.Anything, mock.Anything, mock.Anything).Once().Return(results)
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 	factory.status.Store(sdkStatusReady)
 	opts := dtos.EvaluationOptions{
 		Properties: map[string]interface{}{
@@ -533,7 +533,7 @@ func TestClientGetTreatmentWithConfigByFlagSetsAndEvaluationOptions(t *testing.T
 	impressionsQueue := client.impressions.(storage.ImpressionStorage)
 	impressions, _ := impressionsQueue.PopN(5000)
 	for i := range impressions {
-		if impressions[i].FeatureName == "feature" {
+		if impressions[i].DefinitionName == "feature" {
 			assert.Equal(t, "aLabel", impressions[i].Label, "Impression should have label when labelsEnabled is true")
 			assert.Equal(t, "{\"age\":30,\"balance\":99.5,\"premium\":true,\"userId\":\"123\"}", impressions[i].Properties, "Should have properties")
 		}
@@ -575,7 +575,7 @@ func TestTreatmentsWithEvaluationOptions(t *testing.T) {
 	impressionsQueue := client.impressions.(storage.ImpressionStorage)
 	impressions, _ := impressionsQueue.PopN(5000)
 	for i := range impressions {
-		if impressions[i].FeatureName == "feature" {
+		if impressions[i].DefinitionName == "feature" {
 			assert.Equal(t, "aLabel", impressions[i].Label, "Impression should have label when labelsEnabled is true")
 			assert.Equal(t, "{\"age\":30,\"balance\":99.5,\"premium\":true,\"userId\":\"123\"}", impressions[i].Properties, "Should have properties")
 		}
@@ -692,7 +692,7 @@ func TestClientPanicking(t *testing.T) {
 		Evaluations:    make(map[string]evaluator.Result),
 		EvaluationTime: 0,
 	})
-	client.evaluator = evaluatorMock
+	client.evaluator = &evaluatorMock
 	factory.status.Store(sdkStatusReady)
 
 	expectedTreatment(client.Treatment("key", "some", nil), evaluator.Control, t)
@@ -796,7 +796,7 @@ var ilResult = make(map[string]interface{})
 
 func (i *ImpressionListenerTest) LogImpression(data impressionlistener.ILObject) {
 	ilTest := make(map[string]interface{})
-	ilTest["FeatureName"] = data.Impression.FeatureName
+	ilTest["FeatureName"] = data.Impression.DefinitionName
 	ilTest["BucketingKey"] = data.Impression.BucketingKey
 	ilTest["ChangeNumber"] = data.Impression.ChangeNumber
 	ilTest["KeyName"] = data.Impression.KeyName
@@ -809,7 +809,7 @@ func (i *ImpressionListenerTest) LogImpression(data impressionlistener.ILObject)
 	ilTest["Pt"] = data.Impression.Pt
 	ilTest["Properties"] = data.Impression.Properties
 
-	ilResult[data.Impression.FeatureName] = ilTest
+	ilResult[data.Impression.DefinitionName] = ilTest
 }
 
 func compareListener(ilTest map[string]interface{}, f string, k string, l string, t string, c int64, b string, a string, i string, v string, p string) bool {
@@ -1548,7 +1548,7 @@ func isInvalidImpression(client SplitClient, key string, feature string, treatme
 	impressions, _ := impressionsQueue.PopN(5000)
 	i := impressions[0]
 
-	if i.FeatureName != feature || i.KeyName != key || treatment != i.Treatment {
+	if i.DefinitionName != feature || i.KeyName != key || treatment != i.Treatment {
 		return true
 	}
 	return false
@@ -3105,16 +3105,16 @@ func TestClientOptimizedRedis(t *testing.T) {
 		var imprObject dtos.ImpressionQueueObject
 		_ = json.Unmarshal([]byte(imp), &imprObject)
 
-		if imprObject.Impression.KeyName == "user1" && imprObject.Impression.FeatureName == "valid" && imprObject.Impression.Pt != 0 {
+		if imprObject.Impression.KeyName == "user1" && imprObject.Impression.DefinitionName == "valid" && imprObject.Impression.Pt != 0 {
 			t.Error("Pt should be 0.")
 		}
-		if imprObject.Impression.KeyName == "user2" && imprObject.Impression.FeatureName == "valid" && imprObject.Impression.Pt != 0 {
+		if imprObject.Impression.KeyName == "user2" && imprObject.Impression.DefinitionName == "valid" && imprObject.Impression.Pt != 0 {
 			t.Error("Pt should be 0.")
 		}
-		if imprObject.Impression.KeyName == "user3" && imprObject.Impression.FeatureName == "valid" && imprObject.Impression.Pt != 0 {
+		if imprObject.Impression.KeyName == "user3" && imprObject.Impression.DefinitionName == "valid" && imprObject.Impression.Pt != 0 {
 			t.Error("Pt should be 0.")
 		}
-		if imprObject.Impression.KeyName == "user3" && imprObject.Impression.FeatureName == "noConfig" && imprObject.Impression.Pt != 0 {
+		if imprObject.Impression.KeyName == "user3" && imprObject.Impression.DefinitionName == "noConfig" && imprObject.Impression.Pt != 0 {
 			t.Error("Pt should be 0.")
 		}
 	}
@@ -3356,10 +3356,10 @@ func TestUnsupportedandSemverMatcherRedis(t *testing.T) {
 		var imprObject dtos.ImpressionQueueObject
 		_ = json.Unmarshal([]byte(imp), &imprObject)
 
-		if imprObject.Impression.KeyName == "user1" && imprObject.Impression.FeatureName == "semver" && imprObject.Impression.Pt != 0 {
+		if imprObject.Impression.KeyName == "user1" && imprObject.Impression.DefinitionName == "semver" && imprObject.Impression.Pt != 0 {
 			t.Error("Pt should be 0.")
 		}
-		if imprObject.Impression.KeyName == "user2" && imprObject.Impression.FeatureName == "unsupported" && imprObject.Impression.Pt != 0 {
+		if imprObject.Impression.KeyName == "user2" && imprObject.Impression.DefinitionName == "unsupported" && imprObject.Impression.Pt != 0 {
 			t.Error("Pt should be 0.")
 		}
 	}

@@ -12,13 +12,13 @@ import (
 	"github.com/splitio/go-client/v6/splitio/conf"
 	impressionlistener "github.com/splitio/go-client/v6/splitio/impressionListener"
 
-	"github.com/splitio/go-split-commons/v9/dtos"
-	"github.com/splitio/go-split-commons/v9/engine/evaluator"
-	"github.com/splitio/go-split-commons/v9/engine/evaluator/impressionlabels"
-	"github.com/splitio/go-split-commons/v9/flagsets"
-	"github.com/splitio/go-split-commons/v9/provisional"
-	"github.com/splitio/go-split-commons/v9/storage"
-	"github.com/splitio/go-split-commons/v9/telemetry"
+	"github.com/splitio/go-split-commons/v10/dtos"
+	"github.com/splitio/go-split-commons/v10/engine/evaluator"
+	"github.com/splitio/go-split-commons/v10/engine/evaluator/impressionlabels"
+	"github.com/splitio/go-split-commons/v10/flagsets"
+	"github.com/splitio/go-split-commons/v10/provisional"
+	"github.com/splitio/go-split-commons/v10/storage"
+	"github.com/splitio/go-split-commons/v10/telemetry"
 	"github.com/splitio/go-toolkit/v5/logging"
 )
 
@@ -124,15 +124,15 @@ func (c *SplitClient) createImpression(featureFlag string, bucketingKey *string,
 	}
 
 	return dtos.Impression{
-		FeatureName:  featureFlag,
-		BucketingKey: impressionBucketingKey,
-		ChangeNumber: changeNumber,
-		KeyName:      matchingKey,
-		Label:        label,
-		Treatment:    treatment,
-		Time:         time.Now().UTC().UnixNano() / int64(time.Millisecond), // Convert standard timestamp to java's ms timestamps
-		Disabled:     disabled,
-		Properties:   properties,
+		DefinitionName: featureFlag,
+		BucketingKey:   impressionBucketingKey,
+		ChangeNumber:   changeNumber,
+		KeyName:        matchingKey,
+		Label:          label,
+		Treatment:      treatment,
+		Time:           time.Now().UTC().UnixNano() / int64(time.Millisecond), // Convert standard timestamp to java's ms timestamps
+		Disabled:       disabled,
+		Properties:     properties,
 	}
 }
 
